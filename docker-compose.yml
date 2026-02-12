@@ -1,0 +1,29 @@
+services:
+  api:
+    build: .
+    ports:
+      - "${API_PORT}:8000" 
+    environment:
+      - AZURE_DI_ENDPOINT=${AZURE_DI_ENDPOINT}
+      - AZURE_DI_KEY=${AZURE_DI_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=postgresql://user:pass@db:5432/llamadb
+      - AZURE_DI_API_VERSION=${AZURE_DI_API_VERSION}
+    depends_on:
+      - db
+    volumes:
+      - ./data:/app/data
+
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: llamadb
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "${PG_PORT}:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+
+volumes:
+  pgvector_data:
